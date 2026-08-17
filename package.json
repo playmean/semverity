@@ -1,6 +1,6 @@
 {
     "name": "semverity",
-    "version": "0.4.1+sha.0e274bc8",
+    "version": "0.5.0+sha.ed0d23ff",
     "description": "semver bump from git and patch tool",
     "main": "dist/index.min.js",
     "bin": "dist/index.min.js",
