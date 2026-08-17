@@ -5,6 +5,7 @@ export declare type AppArguments = {
     from: string;
     files: string[];
     commit: string;
+    raise?: 'patch' | 'minor' | 'major';
     tidy?: boolean;
 };
 
@@ -38,6 +39,11 @@ export const optionCommit: Options = {
 export const optionTidy: Options = {
     type: 'boolean',
     describe: 'save only 1.2.3 without sha',
+};
+export const optionRaise: Options = {
+    type: 'string',
+    choices: ['patch', 'minor', 'major'],
+    describe: 'force at least this version bump level',
 };
 
 export function getFileWithOptions(input: string, defObjectPath = ''): FileWithOptions {

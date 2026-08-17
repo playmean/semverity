@@ -7,6 +7,20 @@ import { getFileWithOptions } from './arguments';
 import { parseCommit } from './commit';
 import { getCommitMessages, getLastCommitHash } from './git';
 
+declare type VersionRaise = 'patch' | 'minor' | 'major';
+
+function getBumpLevelWeight(level?: VersionRaise) {
+    if (level === 'major') return 3;
+    if (level === 'minor') return 2;
+    if (level === 'patch') return 1;
+
+    return 0;
+}
+
+function getMaxBumpLevel(left?: VersionRaise, right?: VersionRaise) {
+    return getBumpLevelWeight(left) >= getBumpLevelWeight(right) ? left : right;
+}
+
 export async function getVersionFromJsonFile(filePath: string, objectPaths: string[]) {
     const fileBody = await readFile(filePath, 'utf8');
 
@@ -21,38 +35,40 @@ export async function getVersionFromJsonFile(filePath: string, objectPaths: stri
     return shvlGet(object, foundPath) as string;
 }
 
-export async function makeVersionFromHistory(semver: SemVer, fromHash?: string) {
+export async function makeVersionFromHistory(
+    semver: SemVer,
+    fromHash?: string,
+    raise?: VersionRaise
+) {
     semver = parseSemver(semver.version)!;
 
     const log = await getCommitMessages(fromHash);
 
-    let upMajor = false;
-    let upMinor = false;
-    let upPatch = false;
+    let level: VersionRaise | undefined;
 
     for (const message of log) {
         try {
             const commit = parseCommit(message);
 
             if (commit.isBreaking) {
-                upMajor = true;
+                level = getMaxBumpLevel(level, 'major');
 
                 continue;
             }
 
             if (commit.type === 'feat') {
-                upMinor = true;
+                level = getMaxBumpLevel(level, 'minor');
 
                 continue;
             }
 
-            if (commit.type === 'fix') upPatch = true;
+            if (commit.type === 'fix') level = getMaxBumpLevel(level, 'patch');
         } catch {}
     }
 
-    if (upMajor) return semver.inc('major');
-    if (upMinor) return semver.inc('minor');
-    if (upPatch) return semver.inc('patch');
+    level = getMaxBumpLevel(level, raise);
+
+    if (level) return semver.inc(level);
 
     return semver;
 }
@@ -83,11 +99,16 @@ export async function getInputVersion(fromPath: string, inputVersion?: string) {
     return semver;
 }
 
-export async function bumpVersion(semver: SemVer, fromHash?: string, tidy = false) {
+export async function bumpVersion(
+    semver: SemVer,
+    fromHash?: string,
+    raise?: VersionRaise,
+    tidy = false
+) {
     const lastCommitHash = await getLastCommitHash().catch(() => {
         throw new Error('not enough commits to build version');
     });
-    const lastSemver = await makeVersionFromHistory(semver, fromHash);
+    const lastSemver = await makeVersionFromHistory(semver, fromHash, raise);
     const shaPart = `sha.${lastCommitHash.substring(0, 8)}`;
 
     if (tidy) {

@@ -27,12 +27,15 @@ semverity bump [semver]
 ```
 
 Pass **semver** positional argument if you want to offset version.
+Use `--raise patch|minor|major` to force at least that bump level even if commit history does not require it.
 
 Bump and patch files with new version:
 
 ```sh
 semverity patch [semver]
 ```
+
+`patch` accepts the same `--raise patch|minor|major` option.
 
 # Examples
 
@@ -62,4 +65,10 @@ To automatically commit patched files with `bump: 0.1.0+sha.1234abcd` use:
 
 ```sh
 semverity patch --commit bump
+```
+
+If no qualifying conventional commit exists, you can still force a bump:
+
+```sh
+semverity bump --raise patch
 ```

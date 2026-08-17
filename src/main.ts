@@ -6,6 +6,7 @@ import {
     optionCommit,
     optionFiles,
     optionFrom,
+    optionRaise,
     optionTidy,
     positionalSemver,
 } from './arguments';
@@ -22,6 +23,7 @@ yargs(hideBin(process.argv))
                 .usage(`Usage: ${appName} bump [options]`)
                 .positional('semver', positionalSemver)
                 .option('from', optionFrom)
+                .option('raise', optionRaise)
                 .option('tidy', optionTidy),
         commandBump
     )
@@ -35,6 +37,7 @@ yargs(hideBin(process.argv))
                 .option('from', optionFrom)
                 .option('files', optionFiles)
                 .option('commit', optionCommit)
+                .option('raise', optionRaise)
                 .option('tidy', optionTidy),
         commandPatch
     )
