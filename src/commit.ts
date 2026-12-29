@@ -12,7 +12,7 @@ declare type ParsedCommit = {
 };
 
 export const CommitRegexp =
-    /^([a-z]+!?)(?:\(([\w-/]+)\))?: ([a-zA-Zа-яА-Я\d][^\n]+)(?:\n{2}(.+))?$/s;
+    /^([a-z]+)(?:\(([\w-/]+)\))?(!?): ([a-zA-Zа-яА-Я\d][^\n]*)(?:\n{2}(.+))?$/s;
 
 export function getIssueID(text: string) {
     const [_, issueID = ''] = text.match(/#(\d+)/) || [];
@@ -47,14 +47,14 @@ export function parseCommit(commit: string): ParsedCommit {
         };
     }
 
-    const [_, fullType = '', scope = '', message = '', footer = ''] =
+    const [_, type = '', scope = '', marker = '', message = '', footer = ''] =
         commit.match(CommitRegexp) || [];
 
-    if (fullType.length === 0) {
+    if (type.length === 0) {
         throw new Error('commit is not a valid conventional commit');
     }
 
-    const isBreaking = fullType.endsWith('!') || footer.startsWith('BREAKING CHANGE');
+    const isBreaking = marker === '!' || /^BREAKING[ -]CHANGE: /m.test(footer);
 
     const messageIssueID = getIssueID(message);
     const footerIssueID = getIssueID(footer);
@@ -64,7 +64,7 @@ export function parseCommit(commit: string): ParsedCommit {
     return {
         commit,
 
-        type: fullType,
+        type,
         scope,
         message,
         footer,
